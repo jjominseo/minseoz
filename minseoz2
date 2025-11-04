@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 아재개그 퀴즈 - 매운맛 에디션 🔥</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+    body {
+      margin: 0;
+      font-family: 'Jua', sans-serif;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .quiz-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #ffe082;
+      text-shadow: 0 0 10px #ff1744;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .options button {
+      background: #fff;
+      color: #ff1744;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .options button:hover {
+      background: #ff1744;
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .result {
+      font-size: 1.3rem;
+      margin-top: 20px;
+    }
+
+    .next-btn {
+      background: #ffe082;
+      color: #d32f2f;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      margin-top: 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      transition: 0.2s;
+    }
+
+    .next-btn:hover {
+      background: #ffd54f;
+      transform: scale(1.05);
+    }
+
+    @keyframes fire {
+      0% { text-shadow: 0 0 10px red; }
+      50% { text-shadow: 0 0 25px orange; }
+      100% { text-shadow: 0 0 10px red; }
+    }
+    .correct {
+      color: #76ff03;
+      animation: fire 0.7s infinite;
+    }
+    .wrong {
+      color: #ff3d00;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>🔥 아재개그 퀴즈 🔥</h1>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="result" id="result"></div>
+    <button class="next-btn" id="next-btn">다음 문제 ▶</button>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. 세상에서 가장 뜨거운 바다는?",
+        options: ["태평양", "인도양", "불타는 사랑해", "북극해", "동해"],
+        correct: 2
+      },
+      {
+        question: "2. 고양이가 싫어하는 피자는?",
+        options: ["치즈피자", "불고기피자", "참치피자", "새우피자", "페퍼로니피자"],
+        correct: 2
+      },
+      {
+        question: "3. 도둑이 가장 좋아하는 아이스크림은?",
+        options: ["누가바", "비비빅", "메로나", "보석바", "월드콘"],
+        correct: 0
+      },
+      {
+        question: "4. 물고기가 좋아하는 음악은?",
+        options: ["락", "재즈", "트로트", "힙합", "랩"],
+        correct: 0
+      },
+      {
+        question: "5. 돈을 많이 벌면 어떤 소리가 날까?",
+        options: ["짤랑짤랑", "딩동", "부자부자", "현찰박치기", "머니머니해"],
+        correct: 4
+      }
+    ];
+
+    let currentQuiz = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const resultEl = document.getElementById('result');
+    const nextBtn = document.getElementById('next-btn');
+
+    function loadQuiz() {
+      resultEl.textContent = '';
+      nextBtn.style.display = 'none';
+      const current = quizData[currentQuiz];
+      questionEl.textContent = current.question;
+      optionsEl.innerHTML = '';
+      current.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const correct = quizData[currentQuiz].correct;
+      const buttons = optionsEl.querySelectorAll('button');
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selected === correct) {
+        resultEl.textContent = '🔥 정답이야! 센스 폭발이네!';
+        resultEl.className = 'result correct';
+        score++;
+      } else {
+        resultEl.textContent = '💀 틀렸어! 더 매운 문제로 가자!';
+        resultEl.className = 'result wrong';
+      }
+
+      nextBtn.style.display = 'block';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentQuiz++;
+      if (currentQuiz < quizData.length) {
+        loadQuiz();
+      } else {
+        showFinal();
+      }
+    });
+
+    function showFinal() {
+      questionEl.textContent = "🔥 퀴즈 종료 🔥";
+      optionsEl.innerHTML = '';
+      resultEl.innerHTML = `<strong>${score}</strong> / ${quizData.length} 개 맞혔어!<br> 
+      ${score === quizData.length ? '너 아재야...? 😎' : '아직 덜 익었네 매운맛 좀 더 연습해! 🌶️'}`;
+      nextBtn.style.display = 'none';
+    }
+
+    loadQuiz();
+  </script>
+</body>
+</html>
